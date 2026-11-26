@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para ti</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background-repeat: repeat;
+            background-image: url('flower1.jpg');
+            background-color: rgba(255, 255, 255, 0.3);
+            background-blend-mode: lighten;
+            color: #000000;
+            font-family: Arial, Helvetica, sans-serif;
+            min-height: 100vh;
+        }
+        
+        /* Pantalla de carga */
+        #loader {
+            position: fixed;
+            inset: 0;
+            background-color: #ffffff;
+            z-index: 9999;
+            transition: opacity 0.45s ease, visibility 0.45s ease;
+        }
+
+        #loader.oculto {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        /* Contenedor del media + "cargando..."
+           Por defecto queda abajo a la derecha */
+        .loader-box {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            max-width: calc(100vw - 40px);
+            display: flex;
+            align-items: flex-end;
+            gap: 12px;
+            background: transparent;
+        }
+
+        .loader-media {
+            width: 110px;
+            height: auto;
+            max-height: 120px;
+            object-fit: contain;
+            display: block;
+            flex-shrink: 0;
+        }
+
+        .loader-texto {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 10px;
+            color: #000000;
+            letter-spacing: 0.5px;
+            line-height: 1;
+            margin: 0;
+}
+
+        /* Contenido principal adaptable a teléfono */
+        .pagina {
+            max-width: 520px;
+            margin: 0 auto;
+            padding: 24px 18px 60px;
+        }
+
+        .ventana {
+            border: 1.5px solid #000000;
+            background-color: #ffffff;
+        }
+
+        .ventana-barra {
+            border-bottom: 1.5px solid #000000;
+            padding: 6px 10px;
+            font-size: 13px;
+            font-weight: bold;
+            background-color: #f2f2f2;
+        }
+        .banner-img {
+            width: 100%;
+            height: 110px;
+            display: block;
+            margin-bottom: 14px;
+            border: 1px solid #000000;
+        }
+        .ventana-cuerpo {
+            padding: 16px;
+            font-size: 15px;
+            line-height: 1.5;
+        }
+        .carta-aniversario p {
+            margin: 0 0 12px;
+        }
+
+        .separador {
+           border: 0;
+           border-top: 1px dashed #000000;
+           margin: 18px 0;
+        }
+
+        .pregunta-final {
+           text-align: center;
+        }
+
+        .texto-pregunta {
+           margin: 0 0 12px;
+           font-weight: bold;
+        }
+
+        .botones-opcion {
+           display: flex;
+           justify-content: center;
+           gap: 12px;
+        }
+
+        .btn-opcion {
+           border: 1.5px solid #000000;
+           background-color: #ffffff;
+           color: #000000;
+           padding: 8px 20px;
+           font-family: inherit;
+           font-size: 14px;
+           font-weight: bold;
+           cursor: pointer;
+        }
+
+        .btn-opcion:active {
+            background-color: #000000;
+            color: #ffffff;
+        }
+
+/* Fondo oscuro suave detrás de la ventanita */
+        .modal-fondo {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.45);
+            justify-content: center;
+            align-items: center;
+            padding: 18px;
+            z-index: 10000;
+        }
+
+        .modal-fondo.activo {
+            display: flex;
+        }
+
+        .modal-caja {
+            width: 100%;
+            max-width: 340px;
+            background-color: #ffffff;
+            border: 1.5px solid #000000;
+        }
+
+        .modal-barra {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1.5px solid #000000;
+            background-color: #f2f2f2;
+            padding: 6px 10px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .btn-cerrar {
+            border: 1px solid #000000;
+            background-color: #ffffff;
+            color: #000000;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: bold;
+            line-height: 1;
+            padding: 2px 6px;
+            cursor: pointer;
+        }
+
+        .modal-cuerpo {
+            padding: 16px;
+            text-align: center;
+        }
+
+        .modal-img {
+            max-width: 100%;
+            max-height: 180px;
+            object-fit: contain;
+            display: block;
+            margin: 0 auto 12px;
+        }
+
+        #modal-mensaje {
+            margin: 0;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- PANTALLA DE CARGA -->
+    <div id="loader">
+        <div class="loader-box">
+            <!-- OPCIÓN A: Imagen o GIF (deja este y borra el <video> si usas imagen/GIF) -->
+            <img src="cat1.gif" alt="" class="loader-media">
+
+            <!-- OPCIÓN B: Video corto/silencioso (si usas .mp4, descomenta esto y quita el <img>)
+            <video src="tu-video.mp4" class="loader-media" autoplay loop muted playsinline></video>
+            -->
+
+            <span class="loader-texto" id="texto-carga">cargando...</span>
+        </div>
+    </div>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="pagina">
+        <section class="ventana">
+            <div class="ventana-barra">about_you <( T v T )>.txt</div>
+            <div class="ventana-cuerpo">
+                <img src="OYASUMI PUNPUN.jpg" alt="Banner" class="banner-img">
+                <p>Aquí va el contenido principal que verá en Chrome desde su teléfono.</p>
+            </div>
+            <hr class="separador">
+
+        <!-- PREGUNTA Y BOTONES AL FINAL -->
+        <div class="pregunta-final">
+            <p class="texto-pregunta">¿Te gustó esta sorpresita?</p>
+            <div class="botones-opcion">
+                <button type="button" class="btn-opcion" onclick="elegirOpcion('si')">Sí</button>
+                <button type="button" class="btn-opcion" onclick="elegirOpcion('no')">No</button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- VENTANITA EMERGENTE (MODAL) -->
+<div id="modal-respuesta" class="modal-fondo" onclick="cerrarModalFondo(event)">
+    <div class="modal-caja">
+        <div class="modal-barra">
+            <span id="modal-titulo">respuesta.txt</span>
+            <button type="button" class="btn-cerrar" onclick="cerrarModal()">x</button>
+        </div>
+        <div class="modal-cuerpo">
+            <!-- Cambia 'imagen-si.png' e 'imagen-no.png' por tus archivos -->
+            <img id="modal-imagen" src="" alt="" class="modal-img">
+            <p id="modal-mensaje"></p>
+        </div>
+    </div>
+</div>
+        </section>
+    </main>
+
+    <script>
+        const textoCarga = document.getElementById("texto-carga");
+        let puntos = 2;
+
+        // Alterna entre "cargando.." y "cargando..."
+        const animarPuntos = setInterval(() => {
+            puntos = puntos === 2 ? 3 : 2;
+            textoCarga.textContent = "cargando" + ".".repeat(puntos);
+        }, 450);
+
+        window.addEventListener("load", () => {
+            setTimeout(() => {
+                clearInterval(animarPuntos);
+                document.getElementById("loader").classList.add("oculto");
+            }, 6000);
+        });
+
+        function elegirOpcion(opcion) {
+    const modal = document.getElementById("modal-respuesta");
+    const titulo = document.getElementById("modal-titulo");
+    const imagen = document.getElementById("modal-imagen");
+    const mensaje = document.getElementById("modal-mensaje");
+
+    if (opcion === "si") {
+        titulo.textContent = "respuesta_super pro <( ° w °)>.txt";
+        imagen.src = "FELI SI.jpg"; // Cambia por el nombre de tu imagen para "Sí"
+        imagen.alt = "Imagen para Sí";
+        mensaje.textContent = "¡yey! Me adega que te haya gustado esto amoch jeje :D.";
+    } else {
+        titulo.textContent = "respuesta_no pro <(T x T )>.txt";
+        imagen.src = "TRITE NO.jpg"; // Cambia por el nombre de tu imagen para "No"
+        imagen.alt = "Imagen para No";
+        mensaje.textContent = "¡Ode no poque! Pada la proxima hare algo mas pro muejje, te amo mami gracias por este año mocosha :P.";
+    }
+
+    modal.classList.add("activo");
+}
+
+function cerrarModal() {
+    document.getElementById("modal-respuesta").classList.remove("activo");
+}
+
+function cerrarModalFondo(event) {
+    if (event.target.id === "modal-respuesta") {
+        cerrarModal();
+    }
+}
+    </script>
+</body>
+</html>
