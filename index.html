@@ -224,6 +224,12 @@
     </style>
 </head>
 <body>
+    <audio id="musica-fondo" src="Infrunami.mp3" loop preload="auto"></audio>
+
+    <button type="button" id="btn-musica" class="btn-opcion" onclick="alternarMusica()">
+    ♪ Música: OFF
+     </button>
+    
     <!-- PANTALLA DE CARGA -->
     <div id="loader">
         <div class="loader-box">
@@ -286,6 +292,39 @@
     </main>
 
     <script>
+        const audioFondo = document.getElementById("musica-fondo");
+const btnMusica = document.getElementById("btn-musica");
+
+function actualizarBotonMusica() {
+    if (!audioFondo || !btnMusica) return;
+    btnMusica.textContent = audioFondo.paused ? "♪ Música: OFF" : "♪ Música: ON";
+}
+
+function alternarMusica() {
+    if (!audioFondo) return;
+
+    if (audioFondo.paused) {
+        audioFondo.play()
+            .then(() => {
+                actualizarBotonMusica();
+            })
+            .catch((err) => {
+                console.error("Error al reproducir audio:", err);
+                actualizarBotonMusica();
+            });
+    } else {
+        audioFondo.pause();
+        actualizarBotonMusica();
+    }
+}
+
+    if (audioFondo) {
+    audioFondo.addEventListener("play", actualizarBotonMusica);
+    audioFondo.addEventListener("pause", actualizarBotonMusica);
+    audioFondo.addEventListener("error", () => {
+        console.error("El archivo de audio no se pudo cargar. Revisa la ruta y el nombre.");
+    })
+}
         const textoCarga = document.getElementById("texto-carga");
         let puntos = 2;
 
